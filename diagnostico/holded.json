@@ -1,5 +1,5 @@
 {
- "extraido_en": "2026-12-01T08:03:37",
+ "extraido_en": "2026-12-02T05:11:30",
  "desde": "2022-01-01",
  "hasta": "2028-12-31",
  "api": "v2",
@@ -267,17 +267,17 @@
   ]
  },
  "conteos": {
-  "facturas_venta": 3523,
-  "abonos_venta": 148,
+  "facturas_venta": 3542,
+  "abonos_venta": 149,
   "recibos_venta": 0,
-  "facturas_compra": 7850,
-  "contactos": 1496,
-  "pagos": 18726,
-  "plan_contable": 5969,
-  "plan_contable_inicio": 5969,
-  "libro_diario": 61511,
+  "facturas_compra": 7867,
+  "contactos": 1497,
+  "pagos": 18757,
+  "plan_contable": 5970,
+  "plan_contable_inicio": 5970,
+  "libro_diario": 65363,
   "cuentas_tesoreria": 38,
-  "movimientos_tesoreria": 12839,
+  "movimientos_tesoreria": 12889,
   "_avisos": 1
  },
  "avisos": [
