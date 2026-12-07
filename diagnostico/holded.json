@@ -1,5 +1,5 @@
 {
- "extraido_en": "2026-12-06T16:48:50",
+ "extraido_en": "2026-12-07T17:34:20",
  "desde": "2022-01-01",
  "hasta": "2028-12-31",
  "api": "v2",
@@ -122,6 +122,7 @@
    "draft",
    "due_date",
    "id",
+   "internal_number",
    "lines",
    "payment_method_id",
    "payments_pending",
@@ -270,14 +271,14 @@
   "facturas_venta": 3594,
   "abonos_venta": 150,
   "recibos_venta": 0,
-  "facturas_compra": 7963,
+  "facturas_compra": 7965,
   "contactos": 1512,
-  "pagos": 19005,
+  "pagos": 19025,
   "plan_contable": 6034,
   "plan_contable_inicio": 6034,
-  "libro_diario": 66509,
+  "libro_diario": 66582,
   "cuentas_tesoreria": 38,
-  "movimientos_tesoreria": 13119,
+  "movimientos_tesoreria": 13129,
   "_avisos": 1
  },
  "avisos": [
