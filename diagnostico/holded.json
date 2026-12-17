@@ -1,5 +1,5 @@
 {
- "extraido_en": "2026-12-17T12:04:58",
+ "extraido_en": "2026-12-17T14:51:27",
  "desde": "2022-01-01",
  "hasta": "2028-12-31",
  "api": "v2",
@@ -278,7 +278,7 @@
   "plan_contable_inicio": 6050,
   "libro_diario": 68210,
   "cuentas_tesoreria": 38,
-  "movimientos_tesoreria": 13332,
+  "movimientos_tesoreria": 13334,
   "_avisos": 1
  },
  "avisos": [
