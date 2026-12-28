@@ -2,23 +2,25 @@ name: Control de caja Leaseir
 
 # CUANDO SE ACTUALIZA EL PANEL
 #
-# 1) TODOS LOS DIAS A LAS 9 DE LA MAÑANA, fines de semana incluidos. En
-#    realidad arranca a las 8:45: la pasada tarda unos nueve minutos, asi
-#    que a las nueve en punto el panel YA esta publicado, que es lo que se
-#    pidio. Actions programa siempre en UTC y no sabe de horario de verano,
-#    por eso hay dos crons diarios -uno para cada horario- y un job de
-#    guardia que deja pasar solo el que hoy cae a las 8:45 de Madrid.
-# 2) Ademas, laborables cada dos horas de 07:30 a 19:30 en Madrid, para que
-#    el panel nunca tenga mas de dos horas durante la jornada.
+# UNA PASADA AL DIA, A LAS 9:15 DE MADRID, fines de semana incluidos. Cada
+# pasada gasta unas 1.200 llamadas del cupo mensual de la API de Holded, por
+# eso ya no hay pasadas cada dos horas durante la jornada (28/12/2026).
+# Actions programa siempre en UTC y no sabe de horario de verano, por eso hay
+# dos crons diarios -uno para cada horario- y un job de guardia que deja
+# pasar solo el que hoy cae a las 9:15 de Madrid. La pasada tarda unos quince
+# minutos.
+#
+# Quien lanza la pasada de verdad es una tarea diaria de Claude, a las 9:15,
+# con workflow_dispatch: los crons de Actions llegan con horas de retraso y
+# quedan solo de RESERVA. Si el dia ya tiene su historico/caja_AAAAMMDD.html,
+# el cron se salta, y asi nunca hay dos pasadas programadas el mismo dia.
 #
 # El boton de "forzar actualizacion" del panel lanza el workflow con un
-# token que vive solo en el navegador de Alejandro; el resto del tiempo,
-# con estas pasadas, casi nunca hace falta tocarlo.
+# token que vive solo en el navegador de Alejandro.
 on:
   schedule:
-    - cron: "45 6 * * *"                      # 08:45 Madrid en verano (CEST)
-    - cron: "45 7 * * *"                      # 08:45 Madrid en invierno (CET)
-    - cron: "30 5,7,9,11,13,15,17 * * 1-5"    # laborables, cada dos horas
+    - cron: "15 7 * * *"                      # 09:15 Madrid en verano (CEST)
+    - cron: "15 8 * * *"                      # 09:15 Madrid en invierno (CET)
   workflow_dispatch:
     inputs:
       mes:
@@ -47,24 +49,28 @@ jobs:
         env:
           CRON: ${{ github.event.schedule }}
           EVENTO: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           OFF=$(TZ=Europe/Madrid date +%z)
-          if [ "$OFF" = "+0200" ]; then BUENO="45 6 * * *"; else BUENO="45 7 * * *"; fi
+          if [ "$OFF" = "+0200" ]; then BUENO="15 7 * * *"; else BUENO="15 8 * * *"; fi
           echo "Madrid va $OFF, el cron diario bueno hoy es '$BUENO'"
           if [ "$EVENTO" != "schedule" ]; then
             echo "Lanzado a mano: adelante"
             echo "seguir=si" >> "$GITHUB_OUTPUT"
-          elif [ "$CRON" = "45 6 * * *" ] || [ "$CRON" = "45 7 * * *" ]; then
-            if [ "$CRON" = "$BUENO" ]; then
-              echo "Pasada diaria de las 9 de la mañana: adelante"
+          elif [ "$CRON" = "15 7 * * *" ] || [ "$CRON" = "15 8 * * *" ]; then
+            if [ "$(TZ=Europe/Madrid date +%H)" -lt 9 ]; then
+              echo "Cron de ayer que llega pasada la medianoche: se salta"
+              echo "seguir=no" >> "$GITHUB_OUTPUT"
+            elif gh api "repos/$GITHUB_REPOSITORY/contents/historico/caja_$(date +%Y%m%d).html" --silent 2>/dev/null; then
+              echo "Hoy ya hay una pasada publicada: se salta"
+              echo "seguir=no" >> "$GITHUB_OUTPUT"
+            elif [ "$CRON" = "$BUENO" ]; then
+              echo "Pasada diaria de las 9:15: adelante"
               echo "seguir=si" >> "$GITHUB_OUTPUT"
             else
               echo "Este cron es el del otro horario: se salta"
               echo "seguir=no" >> "$GITHUB_OUTPUT"
             fi
-          else
-            echo "Pasada de la jornada: adelante"
-            echo "seguir=si" >> "$GITHUB_OUTPUT"
           fi
 
   forecast:
